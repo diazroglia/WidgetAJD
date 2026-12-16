@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName
 // Domain models (used by Widget)
 data class WeatherResponse(
     val current: Current,
-    val daily: DailyWeather
+    val daily: List<DailyForecast>
 )
 
 data class Current(
@@ -17,10 +17,15 @@ data class Current(
     val time: String? = null
 )
 
-data class DailyWeather(
-    val maxTemp: List<Double>,
-    val minTemp: List<Double>,
-    val weatherCode: List<Int>
+data class DailyForecast(
+    val date: String, // ISO local date (yyyy-MM-dd) the day starts on
+    val minTemp: Double,
+    val maxTemp: Double,
+    val weatherCode: Int,
+    val precipitationProbability: Int,
+    val windSpeedMax: Double, // m/s
+    val sunriseTime: String?, // ISO instant (UTC)
+    val sunsetTime: String?
 )
 
 // Tomorrow.io DTOs
@@ -49,5 +54,9 @@ data class TomorrowValues(
     @SerializedName("temperatureMin") val temperatureMin: Double?,
     @SerializedName("weatherCode") val weatherCode: Int?,
     @SerializedName("windSpeed") val windSpeed: Double?,
-    @SerializedName("humidity") val humidity: Double?
+    @SerializedName("humidity") val humidity: Double?,
+    @SerializedName("precipitationProbabilityMax") val precipitationProbabilityMax: Double?,
+    @SerializedName("windSpeedMax") val windSpeedMax: Double?,
+    @SerializedName("sunriseTime") val sunriseTime: String?,
+    @SerializedName("sunsetTime") val sunsetTime: String?
 )

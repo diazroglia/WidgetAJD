@@ -2,90 +2,52 @@ package com.example.weatherwidget
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.google.gson.Gson
 
 object WeatherCache {
-    private const val PREFS_NAME = "weather_cache_v3"
-    private const val KEY_TEMPERATURE = "temperature"
-    private const val KEY_WEATHER_CODE = "weather_code"
-    private const val KEY_MIN_TEMP = "min_temp"
-    private const val KEY_MAX_TEMP = "max_temp"
-    private const val KEY_FEELS_LIKE = "feels_like"
-    private const val KEY_CITY_NAME = "city_name"
-    private const val KEY_F1 = "f1"
-    private const val KEY_F2 = "f2"
-    private const val KEY_F3 = "f3"
-    private const val KEY_LAST_UPDATE = "last_update"
+    private const val PREFS_NAME = "weather_cache_v4"
+    private const val KEY_WEATHER = "weather"
+
+    private val gson = Gson()
 
     data class CachedWeather(
         val temperature: Int,
         val weatherCode: Int,
-        val minTemp: Int,
-        val maxTemp: Int,
         val feelsLike: Int,
+        val humidity: Int,
+        val windSpeed: Double, // m/s
         val cityName: String,
-        val f1: String,
-        val f2: String,
-        val f3: String,
+        val daily: List<DailyForecast>, // index 0 is today
         val lastUpdate: Long
-    )
-
-    fun saveWeather(
-        context: Context,
-        temperature: Int,
-        weatherCode: Int,
-        minTemp: Int,
-        maxTemp: Int,
-        feelsLike: Int,
-        cityName: String,
-        f1: String,
-        f2: String,
-        f3: String
     ) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().apply {
-            putInt(KEY_TEMPERATURE, temperature)
-            putInt(KEY_WEATHER_CODE, weatherCode)
-            putInt(KEY_MIN_TEMP, minTemp)
-            putInt(KEY_MAX_TEMP, maxTemp)
-            putInt(KEY_FEELS_LIKE, feelsLike)
-            putString(KEY_CITY_NAME, cityName)
-            putString(KEY_F1, f1)
-            putString(KEY_F2, f2)
-            putString(KEY_F3, f3)
-            putLong(KEY_LAST_UPDATE, System.currentTimeMillis())
-            apply()
-        }
+        val today: DailyForecast? get() = daily.firstOrNull()
+    }
+
+    fun saveWeather(context: Context, weather: WeatherResponse, cityName: String): CachedWeather {
+        val cached = CachedWeather(
+            temperature = weather.current.temperature.toInt(),
+            weatherCode = weather.current.weatherCode,
+            feelsLike = weather.current.apparentTemperature.toInt(),
+            humidity = weather.current.humidity.toInt(),
+            windSpeed = weather.current.windSpeed,
+            cityName = cityName,
+            daily = weather.daily,
+            lastUpdate = System.currentTimeMillis()
+        )
+        prefs(context).edit().putString(KEY_WEATHER, gson.toJson(cached)).apply()
+        return cached
     }
 
     fun getCachedWeather(context: Context): CachedWeather? {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        
-        if (!prefs.contains(KEY_TEMPERATURE)) {
-            return null
-        }
-
+        val json = prefs(context).getString(KEY_WEATHER, null) ?: return null
         return try {
-            CachedWeather(
-                temperature = prefs.getInt(KEY_TEMPERATURE, 0),
-                weatherCode = prefs.getInt(KEY_WEATHER_CODE, 0),
-                minTemp = prefs.getInt(KEY_MIN_TEMP, 0),
-                maxTemp = prefs.getInt(KEY_MAX_TEMP, 0),
-                feelsLike = prefs.getInt(KEY_FEELS_LIKE, 0),
-                cityName = prefs.getString(KEY_CITY_NAME, "Ubicación") ?: "Ubicación",
-                f1 = prefs.getString(KEY_F1, "") ?: "",
-                f2 = prefs.getString(KEY_F2, "") ?: "",
-                f3 = prefs.getString(KEY_F3, "") ?: "",
-                lastUpdate = prefs.getLong(KEY_LAST_UPDATE, 0)
-            )
+            gson.fromJson(json, CachedWeather::class.java)
         } catch (e: Exception) {
             null
         }
     }
 
-    fun isCacheValid(context: Context, maxAgeHours: Int = 2): Boolean {
-        val cached = getCachedWeather(context) ?: return false
-        val ageMillis = System.currentTimeMillis() - cached.lastUpdate
-        val ageHours = ageMillis / (1000 * 60 * 60)
-        return ageHours < maxAgeHours
-    }
+    /** Preferences backing the cache; listen to them to repaint when a refresh lands. */
+    fun prefs(context: Context): SharedPreferences =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

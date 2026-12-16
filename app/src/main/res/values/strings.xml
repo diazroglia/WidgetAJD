@@ -50,6 +50,24 @@
     <string name="widget_empty_min">Min: --</string>
     <string name="widget_empty_max">Max: --</string>
 
+    <!-- Forecast screen -->
+    <string name="forecast_today">Hoy</string>
+    <string name="forecast_next_days">Próximos días</string>
+    <string name="forecast_updated_at">Actualizado %1$s</string>
+    <string name="forecast_updating">Actualizando…</string>
+    <string name="forecast_no_data">Todavía no hay datos. Tocá actualizar.</string>
+    <string name="forecast_feels_like_range">ST %1$d° · %2$d° / %3$d°</string>
+    <string name="forecast_humidity">💧 Humedad</string>
+    <string name="forecast_wind">💨 Viento</string>
+    <string name="forecast_sunrise">🌅 Amanecer</string>
+    <string name="forecast_sunset">🌇 Atardecer</string>
+    <string name="forecast_percent">%1$d%%</string>
+    <string name="forecast_kmh">%1$d km/h</string>
+    <string name="forecast_empty_value">--</string>
+    <string name="forecast_refresh">Actualizar</string>
+    <string name="forecast_settings">Ajustes</string>
+    <string name="forecast_close">Cerrar</string>
+
     <!-- Obtaining location string -->
     <string name="obtaining_location">Obteniendo ubicación…</string>
 </resources>

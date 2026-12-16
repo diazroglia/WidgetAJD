@@ -37,6 +37,15 @@
             android:name=".GeofenceExitReceiver"
             android:exported="false" />
 
+        <!-- Opened from the widget: own task, so it neither drags MainActivity in nor shows in recents. -->
+        <activity
+            android:name=".ForecastActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.WeatherWidget.Forecast" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

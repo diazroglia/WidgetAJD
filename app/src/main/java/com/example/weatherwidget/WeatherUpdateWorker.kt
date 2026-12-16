@@ -44,7 +44,7 @@ class WeatherUpdateWorker(
     companion object {
         private const val TAG = "WeatherUpdateWorker"
         private const val WORK_NAME = "weather_widget_periodic_update"
-        private const val IMMEDIATE_WORK_NAME = "weather_widget_immediate_update"
+        const val IMMEDIATE_WORK_NAME = "weather_widget_immediate_update"
 
         fun enqueueImmediateUpdate(context: Context, replaceExisting: Boolean = false) {
             val appContext = context.applicationContext

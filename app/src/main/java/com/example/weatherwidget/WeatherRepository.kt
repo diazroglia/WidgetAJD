@@ -1,6 +1,8 @@
 package com.example.weatherwidget
 
 import retrofit2.Retrofit
+import java.time.OffsetDateTime
+import java.time.ZoneId
 import retrofit2.converter.gson.GsonConverterFactory
 
 object WeatherRepository {
@@ -20,7 +22,8 @@ object WeatherRepository {
         val tomorrowResponse = api.getWeather(
             location = location,
             apikey = API_KEY,
-            fields = "temperature,temperatureApparent,weatherCode,temperatureMax,temperatureMin,windSpeed,humidity",
+            fields = "temperature,temperatureApparent,weatherCode,temperatureMax,temperatureMin,windSpeed,humidity," +
+                "precipitationProbabilityMax,windSpeedMax,sunriseTime,sunsetTime",
             timesteps = "current,1d"
         )
 
@@ -49,11 +52,23 @@ object WeatherRepository {
             time = currentTimeline?.intervals?.firstOrNull()?.startTime
         )
 
-        val daily = DailyWeather(
-            maxTemp = dailyIntervals.map { it.values.temperatureMax ?: 0.0 },
-            minTemp = dailyIntervals.map { it.values.temperatureMin ?: 0.0 },
-            weatherCode = dailyIntervals.map { it.values.weatherCode ?: 0 }
-        )
+        // Daily intervals start at 06:00 local time (as a UTC instant), so the local
+        // date of the start is the day the forecast is for.
+        val daily = dailyIntervals.map { interval ->
+            DailyForecast(
+                date = OffsetDateTime.parse(interval.startTime)
+                    .atZoneSameInstant(ZoneId.systemDefault())
+                    .toLocalDate()
+                    .toString(),
+                minTemp = interval.values.temperatureMin ?: 0.0,
+                maxTemp = interval.values.temperatureMax ?: 0.0,
+                weatherCode = interval.values.weatherCode ?: 0,
+                precipitationProbability = interval.values.precipitationProbabilityMax?.toInt() ?: 0,
+                windSpeedMax = interval.values.windSpeedMax ?: 0.0,
+                sunriseTime = interval.values.sunriseTime,
+                sunsetTime = interval.values.sunsetTime
+            )
+        }
 
         return WeatherResponse(current = current, daily = daily)
     }

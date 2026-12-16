@@ -29,16 +29,18 @@ Flujo de actualización (todo el trabajo de red y ubicación corre en WorkManage
    - consulta `WeatherRepository` y vuelve a pintar; ante excepción, repinta desde caché o muestra el estado de error.
 3. `WeatherRepository` llama a `/v4/timelines` con `timesteps=current,1d` y mapea `TomorrowResponse` → `WeatherResponse` (modelo interno). La sensación térmica **no** viene de la API: se calcula con la fórmula BOM (temperatura, humedad, viento).
 
-`MainActivity` pide permiso de ubicación, guarda lat/lon/ciudad (el widget la usa como respaldo) y encola un refresco del widget.
+Tocar el widget abre `ForecastActivity`: una tarjeta translúcida sobre el home con el clima actual y hoy + 5 días (todo lo que da el plan gratis de `1d`). Pinta desde `WeatherCache`. Si la caché tiene más de 30 min, encola el mismo worker del widget y se repinta al cambiar las SharedPreferences de la caché. No llama a la API por su cuenta. Su ícono de ajustes abre `MainActivity`.
+
+`MainActivity` (la que abre el launcher) pide permiso de ubicación, guarda lat/lon/ciudad (el widget la usa como respaldo) y encola un refresco del widget.
 
 Cada ubicación fresca que obtiene el widget re-centra una geocerca de 2 km (`LocationChangeGeofence`); al salir de ella, Play Services despierta `GeofenceExitReceiver` aunque el proceso esté muerto y se encola un refresco. Es el disparador confiable de "cambié de ciudad".
 
 ### Detalles no obvios
 
-- Dos archivos de SharedPreferences: `weather_prefs` (ubicación, lat/lon como String para conservar la precisión del Double) y `weather_cache_v3` (último clima). Si cambiás la forma de la caché, subí el sufijo de versión en lugar de migrar.
-- La caché guarda los pronósticos f1–f3 como texto ya formateado (`"Lun\n☀️\n12°/18°"`), no como datos crudos.
-- Los pronósticos usan `\u2060` (word joiner) después de `°/` para que el rango de temperaturas no se parta en dos líneas; `preventForecastWrap` lo aplica también a cachés viejas.
-- Los códigos de clima de Tomorrow.io se mapean dos veces en `WeatherWidget` (`getWeatherDescription` y `getWeatherEmoji`): un código nuevo va en ambas.
+- Dos archivos de SharedPreferences: `weather_prefs` (ubicación, lat/lon como String para conservar la precisión del Double) y `weather_cache_v4` (último clima: un `CachedWeather` serializado como JSON con Gson, con la lista `daily` donde el índice 0 es hoy). Si cambiás la forma de la caché, subí el sufijo de versión en lugar de migrar. Las clases que se serializan necesitan su `-keep` en `proguard-rules.pro`, o el release (R8) rompe la caché.
+- `DailyForecast.date` es la fecha local en que arranca el intervalo. Tomorrow.io lo empieza a las 06:00 hora local, informado como instante UTC.
+- Los pronósticos del widget usan `\u2060` (word joiner) después de `°/` para que el rango de temperaturas no se parta en dos líneas.
+- Los códigos de clima de Tomorrow.io se mapean dos veces en `WeatherFormat` (`description` y `emoji`): un código nuevo va en ambas.
 - El worker corre en segundo plano: sin `ACCESS_BACKGROUND_LOCATION` ("Permitir todo el tiempo") la ubicación vuelve `null` y el widget se queda con la ciudad guardada. Justo después de salir de la app Android todavía la permite unos segundos, así que al probar esperá ~30 s antes de disparar el refresco.
 - El refresco al desbloquear (`WeatherWidgetApp`) es de mejor esfuerzo: `USER_PRESENT` no llega a receivers del manifest y, con el proceso cacheado, Android 14+ lo posterga; si el proceso murió, no hay receiver.
 - En Samsung (probado en S23 Ultra), con batería "Optimizada" el congelador de Samsung (`FreecessController`/OLAF en logcat) posterga el worker periódico durante horas: se vio un hueco de 15 h sin ejecuciones. Con batería "Sin restricciones" (la app aparece en `dumpsys deviceidle whitelist`) mejora; la geocerca cubre el cambio de ciudad igual.

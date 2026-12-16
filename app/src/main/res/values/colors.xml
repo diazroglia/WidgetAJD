@@ -8,4 +8,7 @@
     <color name="widget_text_tertiary">#DDFFFFFF</color>
     <color name="widget_text_shadow">#99000000</color>
     <color name="widget_icon_tint">#F4FFFFFF</color>
+    <color name="forecast_scrim">#99000000</color>
+    <color name="forecast_rain">#FF7CC4FF</color>
+    <color name="forecast_divider">#1FFFFFFF</color>
 </resources>

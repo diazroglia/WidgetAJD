@@ -8,7 +8,6 @@ import android.content.Intent
 import android.widget.RemoteViews
 import kotlinx.coroutines.withTimeoutOrNull
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -87,15 +86,15 @@ class WeatherWidget : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.refresh_button, refreshPendingIntent)
 
-            // Setup click on widget to open MainActivity — unique requestCode
-            val mainIntent = Intent(context, MainActivity::class.java)
-            val mainPendingIntent = PendingIntent.getActivity(
+            // Setup click on widget to open the forecast screen — unique requestCode
+            val forecastIntent = Intent(context, ForecastActivity::class.java)
+            val forecastPendingIntent = PendingIntent.getActivity(
                 context,
                 appWidgetId + 1000, // Offset to avoid collision with refresh
-                mainIntent,
+                forecastIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            views.setOnClickPendingIntent(R.id.widget_container, mainPendingIntent)
+            views.setOnClickPendingIntent(R.id.widget_container, forecastPendingIntent)
 
             WeatherCache.getCachedWeather(context)?.let { cachedWeather ->
                 applyCachedWeather(context, views, cachedWeather)
@@ -158,73 +157,8 @@ class WeatherWidget : AppWidgetProvider() {
             weatherData: WeatherResponse,
             cityName: String
         ) {
-            views.setTextViewText(R.id.location_text, cityName)
-            views.setTextViewText(
-                R.id.temperature_text,
-                context.getString(R.string.temp_format, weatherData.current.temperature.toInt())
-            )
-            views.setTextViewText(
-                R.id.weather_icon_text,
-                getWeatherEmoji(weatherData.current.weatherCode)
-            )
-            val feelsLike = weatherData.current.apparentTemperature.toInt()
-            views.setTextViewText(
-                R.id.feels_like_text,
-                context.getString(R.string.feels_like_format, feelsLike)
-            )
-            views.setTextViewText(
-                R.id.condition_text,
-                getWeatherDescription(context, weatherData.current.weatherCode)
-            )
-
-            if (weatherData.daily.minTemp.isNotEmpty() && weatherData.daily.maxTemp.isNotEmpty()) {
-                val minTemp = weatherData.daily.minTemp[0].toInt()
-                val maxTemp = weatherData.daily.maxTemp[0].toInt()
-
-                views.setTextViewText(R.id.min_temp_text, context.getString(R.string.min_temp_format, minTemp))
-                views.setTextViewText(R.id.max_temp_text, context.getString(R.string.max_temp_format, maxTemp))
-
-                val daysArr = arrayOf("Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb")
-                val cal = Calendar.getInstance()
-
-                cal.add(Calendar.DAY_OF_YEAR, 1)
-                val d1Name = daysArr[cal.get(Calendar.DAY_OF_WEEK) - 1]
-                val emoji1 = getWeatherEmoji(weatherData.daily.weatherCode.getOrNull(1) ?: 0)
-                val f1 = "$d1Name\n$emoji1\n${formatForecastTemp(weatherData, 1)}"
-
-                cal.add(Calendar.DAY_OF_YEAR, 1)
-                val d2Name = daysArr[cal.get(Calendar.DAY_OF_WEEK) - 1]
-                val emoji2 = getWeatherEmoji(weatherData.daily.weatherCode.getOrNull(2) ?: 0)
-                val f2 = "$d2Name\n$emoji2\n${formatForecastTemp(weatherData, 2)}"
-
-                cal.add(Calendar.DAY_OF_YEAR, 1)
-                val d3Name = daysArr[cal.get(Calendar.DAY_OF_WEEK) - 1]
-                val emoji3 = getWeatherEmoji(weatherData.daily.weatherCode.getOrNull(3) ?: 0)
-                val f3 = "$d3Name\n$emoji3\n${formatForecastTemp(weatherData, 3)}"
-
-                views.setTextViewText(R.id.forecast_day1_text, f1)
-                views.setTextViewText(R.id.forecast_day2_text, f2)
-                views.setTextViewText(R.id.forecast_day3_text, f3)
-
-                WeatherCache.saveWeather(
-                    context,
-                    weatherData.current.temperature.toInt(),
-                    weatherData.current.weatherCode,
-                    minTemp,
-                    maxTemp,
-                    feelsLike,
-                    cityName,
-                    f1,
-                    f2,
-                    f3
-                )
-            }
-        }
-
-        private fun formatForecastTemp(weatherData: WeatherResponse, dayIndex: Int): String {
-            val minTemp = weatherData.daily.minTemp.getOrNull(dayIndex)?.toInt() ?: 0
-            val maxTemp = weatherData.daily.maxTemp.getOrNull(dayIndex)?.toInt() ?: 0
-            return "$minTemp°/\u2060$maxTemp°"
+            val cachedWeather = WeatherCache.saveWeather(context, weatherData, cityName)
+            applyCachedWeather(context, views, cachedWeather)
         }
 
         private fun applyCachedWeather(
@@ -234,44 +168,33 @@ class WeatherWidget : AppWidgetProvider() {
         ) {
             views.setTextViewText(R.id.location_text, cachedWeather.cityName)
             views.setTextViewText(R.id.temperature_text, context.getString(R.string.temp_format, cachedWeather.temperature))
-            views.setTextViewText(
-                R.id.weather_icon_text,
-                getWeatherEmoji(cachedWeather.weatherCode)
-            )
+            views.setTextViewText(R.id.weather_icon_text, WeatherFormat.emoji(cachedWeather.weatherCode))
             views.setTextViewText(R.id.feels_like_text, context.getString(R.string.feels_like_format, cachedWeather.feelsLike))
             views.setTextViewText(
                 R.id.condition_text,
-                getWeatherDescription(context, cachedWeather.weatherCode)
+                WeatherFormat.description(context, cachedWeather.weatherCode)
             )
-            views.setTextViewText(R.id.min_temp_text, context.getString(R.string.min_temp_format, cachedWeather.minTemp))
-            views.setTextViewText(R.id.max_temp_text, context.getString(R.string.max_temp_format, cachedWeather.maxTemp))
-            views.setTextViewText(R.id.forecast_day1_text, preventForecastWrap(cachedWeather.f1))
-            views.setTextViewText(R.id.forecast_day2_text, preventForecastWrap(cachedWeather.f2))
-            views.setTextViewText(R.id.forecast_day3_text, preventForecastWrap(cachedWeather.f3))
-        }
 
-        private fun preventForecastWrap(value: String): String {
-            return value.replace("°/", "°/\u2060")
-        }
-
-        private fun getWeatherDescription(context: Context, code: Int): String {
-            return when (code) {
-                1000 -> context.getString(R.string.weather_clear_sky)
-                1100 -> context.getString(R.string.weather_mostly_clear)
-                1101 -> context.getString(R.string.weather_partly_cloudy)
-                1102 -> context.getString(R.string.weather_mostly_cloudy)
-                1001 -> context.getString(R.string.weather_cloudy)
-                2000, 2100 -> context.getString(R.string.weather_fog)
-                4000 -> context.getString(R.string.weather_drizzle)
-                4001, 4200 -> context.getString(R.string.weather_rain)
-                4201 -> context.getString(R.string.weather_heavy_rain)
-                5000, 5001, 5100 -> context.getString(R.string.weather_snow)
-                5101 -> context.getString(R.string.weather_heavy_snow)
-                6000, 6001, 6200, 6201 -> context.getString(R.string.weather_freezing_rain)
-                7000, 7101, 7102 -> context.getString(R.string.weather_hail)
-                8000 -> context.getString(R.string.weather_thunderstorm)
-                else -> context.getString(R.string.weather_unknown)
+            val today = cachedWeather.today
+            if (today != null) {
+                views.setTextViewText(R.id.min_temp_text, context.getString(R.string.min_temp_format, today.minTemp.toInt()))
+                views.setTextViewText(R.id.max_temp_text, context.getString(R.string.max_temp_format, today.maxTemp.toInt()))
+            } else {
+                views.setTextViewText(R.id.min_temp_text, context.getString(R.string.widget_empty_min))
+                views.setTextViewText(R.id.max_temp_text, context.getString(R.string.widget_empty_max))
             }
+
+            val forecastViews = intArrayOf(R.id.forecast_day1_text, R.id.forecast_day2_text, R.id.forecast_day3_text)
+            forecastViews.forEachIndexed { i, viewId ->
+                val day = cachedWeather.daily.getOrNull(i + 1)
+                views.setTextViewText(viewId, if (day != null) formatForecastDay(day) else "")
+            }
+        }
+
+        // The word joiner after "°/" keeps the temperature range from wrapping onto two lines.
+        private fun formatForecastDay(day: DailyForecast): String {
+            return "${WeatherFormat.shortDayName(day)}\n${WeatherFormat.emoji(day.weatherCode)}\n" +
+                "${day.minTemp.toInt()}°/\u2060${day.maxTemp.toInt()}°"
         }
 
         private fun formatClockTime(context: Context, now: Date): String {
@@ -281,26 +204,6 @@ class WeatherWidget : AppWidgetProvider() {
                 "h:mm"
             }
             return SimpleDateFormat(pattern, Locale.getDefault()).format(now)
-        }
-
-        private fun getWeatherEmoji(code: Int): String {
-            return when (code) {
-                1000 -> "☀️"
-                1100 -> "🌤️"
-                1101 -> "⛅"
-                1102 -> "🌥️"
-                1001 -> "☁️"
-                2000, 2100 -> "🌫️"
-                4000 -> "🌧️"
-                4001, 4200 -> "🌧️"
-                4201 -> "⛈️"
-                5000, 5001, 5100 -> "❄️"
-                5101 -> "❄️"
-                6000, 6001, 6200, 6201 -> "🌨️"
-                7000, 7101, 7102 -> "🌨️"
-                8000 -> "⛈️"
-                else -> "🌡️"
-            }
         }
     }
 }

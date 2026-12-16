@@ -22,7 +22,7 @@
 -keep class com.example.weatherwidget.TomorrowValues { *; }
 -keep class com.example.weatherwidget.WeatherResponse { *; }
 -keep class com.example.weatherwidget.Current { *; }
--keep class com.example.weatherwidget.DailyWeather { *; }
+-keep class com.example.weatherwidget.DailyForecast { *; }
 -keep class com.example.weatherwidget.WeatherCache$CachedWeather { *; }
 
 # OkHttp
