@@ -46,6 +46,7 @@ Cada ubicación fresca que obtiene el widget re-centra una geocerca de 2 km (`Lo
 - En Samsung (probado en S23 Ultra), con batería "Optimizada" el congelador de Samsung (`FreecessController`/OLAF en logcat) posterga el worker periódico durante horas: se vio un hueco de 15 h sin ejecuciones. Con batería "Sin restricciones" (la app aparece en `dumpsys deviceidle whitelist`) mejora; la geocerca cubre el cambio de ciudad igual.
 - El `applicationId` es `com.antigravity.weatherwidget` (distinto del namespace `com.example.weatherwidget`): usalo en `adb`/`dumpsys`. Para ver la geocerca: `dumpsys activity service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService | grep -A1 antigravity | grep GeofenceRequest`.
 - El widget usa `RemoteViews`: el layout `widget_weather.xml` solo admite vistas compatibles con RemoteViews.
+- La transparencia del fondo es ajustable desde `MainActivity` (`WidgetAppearance`, guardada en `weather_prefs`). Por eso el fondo es un `ImageView` (`widget_background`) con un drawable opaco al que se le aplica `setImageAlpha`; no se puede hacer sobre el `background` del contenedor. Al mover el control, `partiallyUpdateAppWidget` repinta solo el fondo, sin red.
 
 ## Scripts sueltos en la raíz
 

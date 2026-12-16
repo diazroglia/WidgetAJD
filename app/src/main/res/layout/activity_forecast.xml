@@ -60,7 +60,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:textColor="@color/widget_text_tertiary"
+                        android:textColor="@color/forecast_text_muted"
                         android:textSize="12sp"
                         tools:text="Actualizado 14:32" />
                 </LinearLayout>
@@ -140,7 +140,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:textColor="@color/widget_text_tertiary"
+                        android:textColor="@color/forecast_text_muted"
                         android:textSize="13sp"
                         tools:text="ST 25° · 18° / 27°" />
                 </LinearLayout>
@@ -195,7 +195,7 @@
                 android:letterSpacing="0.08"
                 android:text="@string/forecast_next_days"
                 android:textAllCaps="true"
-                android:textColor="@color/widget_text_tertiary"
+                android:textColor="@color/forecast_text_muted"
                 android:textSize="12sp" />
 
             <View
@@ -220,7 +220,7 @@
                 android:layout_marginEnd="8dp"
                 android:gravity="center"
                 android:text="@string/forecast_no_data"
-                android:textColor="@color/widget_text_tertiary"
+                android:textColor="@color/forecast_text_muted"
                 android:textSize="14sp"
                 android:visibility="gone" />
         </LinearLayout>

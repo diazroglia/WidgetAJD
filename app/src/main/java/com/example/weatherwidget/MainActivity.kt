@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Button
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -39,7 +40,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         actualizarEstado(statusText)
-        
+        configurarTransparencia()
+
         // Check and request permission automatically on startup
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             pedirPermisoUbicacion()
@@ -48,6 +50,27 @@ class MainActivity : AppCompatActivity() {
             // If permission is already granted, try to update location immediately
             actualizarUbicacion()
         }
+    }
+
+    // Applied live while dragging: only the background is repainted, no API call.
+    private fun configurarTransparencia() {
+        val label = findViewById<TextView>(R.id.transparency_label)
+        val seekBar = findViewById<SeekBar>(R.id.transparency_seekbar)
+        val actual = WidgetAppearance.getTransparency(this)
+        seekBar.progress = actual
+        label.text = getString(R.string.main_transparency_format, actual)
+
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                label.text = getString(R.string.main_transparency_format, progress)
+                WidgetAppearance.setTransparency(this@MainActivity, progress)
+                WidgetAppearance.applyToAllWidgets(this@MainActivity)
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) {}
+        })
     }
 
     private fun pedirPermisoUbicacion() {

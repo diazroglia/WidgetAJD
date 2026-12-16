@@ -15,8 +15,6 @@
     <string name="fallback_city">Montevideo</string>
     <string name="no_internet">Sin internet</string>
     <string name="open_app">Abre la app</string>
-    <string name="min_temp_format">Min: %1$d°</string>
-    <string name="max_temp_format">Max: %1$d°</string>
     <string name="feels_like_format">ST: %1$d°</string>
     <string name="temp_format">%1$d°</string>
 
@@ -26,6 +24,7 @@
     <string name="main_btn_allow_location">Permitir Ubicación</string>
     <string name="main_btn_update_location">Actualizar Ubicación</string>
     <string name="main_instructions">Después de permitir la ubicación, agrega el widget a tu pantalla de inicio.</string>
+    <string name="main_transparency_format">Transparencia del widget: %1$d%%</string>
     <string name="main_version_format">Versión %1$s (%2$d)</string>
 
     <!-- Weather Descriptions -->
@@ -47,8 +46,6 @@
 
     <!-- Widget error states -->
     <string name="widget_empty_temp">--</string>
-    <string name="widget_empty_min">Min: --</string>
-    <string name="widget_empty_max">Max: --</string>
 
     <!-- Forecast screen -->
     <string name="forecast_today">Hoy</string>

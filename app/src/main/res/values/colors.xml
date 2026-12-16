@@ -4,11 +4,12 @@
     <color name="white">#FFFFFFFF</color>
     <color name="transparent_bg">#40000000</color>
     <color name="widget_text_primary">#FFFFFFFF</color>
-    <color name="widget_text_secondary">#F2FFFFFF</color>
-    <color name="widget_text_tertiary">#DDFFFFFF</color>
-    <color name="widget_text_shadow">#99000000</color>
+    <color name="widget_text_secondary">#D9FFFFFF</color>
+    <color name="widget_text_tertiary">#A6FFFFFF</color>
+    <color name="widget_text_shadow">#80000000</color>
     <color name="widget_icon_tint">#F4FFFFFF</color>
     <color name="forecast_scrim">#99000000</color>
+    <color name="forecast_text_muted">#DDFFFFFF</color>
     <color name="forecast_rain">#FF7CC4FF</color>
     <color name="forecast_divider">#1FFFFFFF</color>
 </resources>
